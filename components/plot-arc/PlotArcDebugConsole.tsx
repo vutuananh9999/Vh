@@ -934,16 +934,16 @@ export const PlotArcDebugConsole: React.FC<Props> = ({ onSwitchToChat }) => {
                   className="min-h-[42px] sm:min-h-[36px] bg-slate-950 border border-slate-800 text-slate-100 font-mono text-[15px] md:text-xs rounded-lg px-2.5 focus:outline-none focus:border-sky-500"
                 >
                   <option value="gemini-4-hydrogen">gemini-4-hydrogen (Flash 4 Mới nhất)</option>
-                  <option value="gemini-4-argon">gemini-4-argon (Pro 4 Argon)</option>
-                  <option value="gemini-4-carbon">gemini-4-carbon (Carbon 4 Reasoning)</option>
                   <option value="gemini-3.8-flash">gemini-3.8-flash</option>
                   <option value="gemini-3.7-flash">gemini-3.7-flash</option>
-                  <option value="gemini-3.6-pro">gemini-3.6-pro</option>
+                  <option value="gemini-2.5-flash">gemini-2.5-flash (Ổn định)</option>
                   <option value="gemini-3.6-flash">gemini-3.6-flash</option>
-                  <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview</option>
                   <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Kháng 429)</option>
                   <option value="gemini-flash-latest">gemini-flash-latest</option>
-                  <option value="gemma-4-31b-queen">gemma-4-31b-queen (Gemma 4 31B Queen)</option>
+                  <option value="gemma-4-31b-it">gemma-4-31b-it (Gemma 4 31B)</option>
+                  <option value="gemini-4-neon">gemini-4-neon (Pro 4 Neon - Paid Key)</option>
+                  <option value="gemini-4-carbon">gemini-4-carbon (Carbon 4 - Paid Key)</option>
+                  <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Paid Key)</option>
                 </select>
               </label>
 

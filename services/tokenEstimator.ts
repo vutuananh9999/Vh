@@ -14,19 +14,19 @@ export const MODEL_CONTEXT_LIMITS: Record<string, ModelContextDef> = {
     tpmFreeLimit: 1000000,
     description: '1,048,576 tokens (~1M). Thế hệ 4 mới nhất, cân bằng tốc độ & tư duy sâu, hỗ trợ mọi Key.'
   },
-  'gemini-4-argon': {
-    id: 'gemini-4-argon',
-    name: 'Gemini 4 Argon (Pro 4)',
+  'gemini-4-neon': {
+    id: 'gemini-4-neon',
+    name: 'Gemini 4 Neon (Pro 4 - Paid Key)',
     contextLimit: 2097152, // 2M tokens
     tpmFreeLimit: 32000,
-    description: '2,097,152 tokens (~2M). Dòng Pro thế hệ 4: suy luận phức tạp, viết & biên tập chuyên sâu.'
+    description: '2,097,152 tokens (~2M). Dòng Pro thế hệ 4: suy luận phức tạp, viết & biên tập chuyên sâu (cần Key trả phí).'
   },
   'gemini-4-carbon': {
     id: 'gemini-4-carbon',
-    name: 'Gemini 4 Carbon (Deep Reasoning)',
+    name: 'Gemini 4 Carbon (Deep Reasoning - Paid Key)',
     contextLimit: 2097152, // 2M tokens
     tpmFreeLimit: 32000,
-    description: '2,097,152 tokens (~2M). Suy luận đa tầng sâu nhất dòng 4 cho kiến trúc cốt truyện & kiểm toán logic.'
+    description: '2,097,152 tokens (~2M). Suy luận đa tầng sâu nhất dòng 4 cho kiến trúc cốt truyện & kiểm toán logic (cần Key trả phí).'
   },
   'gemini-3.8-flash': {
     id: 'gemini-3.8-flash',
@@ -42,13 +42,6 @@ export const MODEL_CONTEXT_LIMITS: Record<string, ModelContextDef> = {
     tpmFreeLimit: 1000000,
     description: '1,048,576 tokens (~1M). Xử lý ngữ cảnh cực nhanh, hybrid reasoning.'
   },
-  'gemini-3.6-pro': {
-    id: 'gemini-3.6-pro',
-    name: 'Gemini 3.6 Pro',
-    contextLimit: 2097152, // 2M tokens
-    tpmFreeLimit: 32000,
-    description: '2,097,152 tokens (~2M). Suy luận chuyên sâu dòng 3.6.'
-  },
   'gemini-3.6-flash': {
     id: 'gemini-3.6-flash',
     name: 'Gemini 3.6 Flash',
@@ -56,12 +49,19 @@ export const MODEL_CONTEXT_LIMITS: Record<string, ModelContextDef> = {
     tpmFreeLimit: 1000000,
     description: '1,048,576 tokens (~1M). Ổn định & tương thích cao.'
   },
+  'gemini-2.5-flash': {
+    id: 'gemini-2.5-flash',
+    name: 'Gemini 2.5 Flash',
+    contextLimit: 1048576,
+    tpmFreeLimit: 1000000,
+    description: '1,048,576 tokens (~1M). Ổn định cao, né nghẽn 503.'
+  },
   'gemini-3.1-pro-preview': {
     id: 'gemini-3.1-pro-preview',
-    name: 'Gemini 3.1 Pro Preview',
+    name: 'Gemini 3.1 Pro Preview (Paid Key)',
     contextLimit: 2097152, // 2M tokens
     tpmFreeLimit: 32000,
-    description: '2,097,152 tokens (~2M). Suy luận logic sâu dòng 3.1.'
+    description: '2,097,152 tokens (~2M). Suy luận logic sâu dòng 3.1 (cần Key trả phí).'
   },
   'gemini-3.1-flash-lite': {
     id: 'gemini-3.1-flash-lite',
@@ -77,12 +77,19 @@ export const MODEL_CONTEXT_LIMITS: Record<string, ModelContextDef> = {
     tpmFreeLimit: 1000000,
     description: '1,048,576 tokens (~1M). Luôn tự động trỏ về phiên bản Flash mới nhất của Google.'
   },
-  'gemma-4-31b-queen': {
-    id: 'gemma-4-31b-queen',
-    name: 'Gemma 4 31B Queen',
+  'gemma-4-31b-it': {
+    id: 'gemma-4-31b-it',
+    name: 'Gemma 4 31B',
     contextLimit: 262144, // 256K tokens
     tpmFreeLimit: 1000000,
-    description: '262,144 tokens (~256K). Gemma 4 31B Queen thế hệ mới, tối ưu sáng tác & độ ổn định cao.'
+    description: '262,144 tokens (~256K). Gemma 4 31B open-weight, tối ưu sáng tác & độ ổn định cao.'
+  },
+  'gemma-4-26b-a4b-it': {
+    id: 'gemma-4-26b-a4b-it',
+    name: 'Gemma 4 26B A4B',
+    contextLimit: 262144,
+    tpmFreeLimit: 1000000,
+    description: '262,144 tokens (~256K). Gemma 4 26B MoE nhẹ & nhanh.'
   }
 };
 

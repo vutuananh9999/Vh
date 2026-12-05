@@ -22,7 +22,7 @@ export const GlobalSettingsModal: React.FC<Props> = ({ isOpen, onClose }) => {
     const [expandedStatsIndex, setExpandedStatsIndex] = useState<number | null>(null);
     const [bulkText, setBulkText] = useState("");
     const [showBulkInput, setShowBulkInput] = useState(false);
-    const [modelPro, setModelPro] = useState("gemini-4-argon");
+    const [modelPro, setModelPro] = useState("gemini-4-hydrogen");
     const [modelFlash, setModelFlash] = useState("gemini-4-hydrogen");
     const [testingIndex, setTestingIndex] = useState<number | null>(null);
     const [testResults, setTestResults] = useState<{ [key: number]: { success: boolean; message: string } }>({});
@@ -280,7 +280,7 @@ export const GlobalSettingsModal: React.FC<Props> = ({ isOpen, onClose }) => {
         const filteredKeys = apiKeys.map(k => k.trim()).filter(Boolean);
         await serverSyncClient.saveGeminiKeys(filteredKeys).catch(() => {});
         
-        runtimeKV.setItem('aetheria_model_pro', modelPro.trim() || 'gemini-4-argon');
+        runtimeKV.setItem('aetheria_model_pro', modelPro.trim() || 'gemini-4-hydrogen');
         runtimeKV.setItem('aetheria_model_flash', modelFlash.trim() || 'gemini-4-hydrogen');
         providerManagerService.saveRoutingConfig(routingConfig);
         
@@ -964,22 +964,21 @@ export const GlobalSettingsModal: React.FC<Props> = ({ isOpen, onClose }) => {
                                     value={modelPro}
                                     onChange={(e) => setModelPro(e.target.value)}
                                 >
-                                    <optgroup label="Dòng Pro & Deep Reasoning (4.0 Mới nhất → 3.1)">
-                                        <option value="gemini-4-argon">gemini-4-argon (Pro 4 Argon - Mới nhất, viết & suy luận logic đỉnh cao)</option>
-                                        <option value="gemini-4-carbon">gemini-4-carbon (Carbon 4 - Suy luận sâu đa tầng, kiểm toán & kiến trúc)</option>
-                                        <option value="gemini-3.6-pro">gemini-3.6-pro (Pro 3.6 - Suy luận chuyên sâu)</option>
-                                        <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Pro 3.1 Preview - Suy luận cốt truyện)</option>
-                                    </optgroup>
-                                    <optgroup label="Dòng Flash (4.0 Mới nhất → 2.5 Ổn định)">
-                                        <option value="gemini-4-hydrogen">gemini-4-hydrogen (Flash 4 Hydrogen - Mới nhất, nhanh &amp; hỗ trợ mọi Key)</option>
-                                        <option value="gemini-2.5-flash">gemini-2.5-flash (Flash 2.5 - Ổn định cao, né lỗi 503)</option>
+                                    <optgroup label="Dòng Flash (Khuyên dùng - Hỗ trợ cả Key Free &amp; Trả phí)">
+                                        <option value="gemini-4-hydrogen">gemini-4-hydrogen (Mặc định Flash 4 Hydrogen - Nhanh &amp; hỗ trợ mọi Key)</option>
                                         <option value="gemini-3.8-flash">gemini-3.8-flash (Flash 3.8 - Tốc độ cao &amp; ổn định)</option>
                                         <option value="gemini-3.7-flash">gemini-3.7-flash (Flash 3.7 - Hybrid reasoning)</option>
+                                        <option value="gemini-2.5-flash">gemini-2.5-flash (Flash 2.5 - Ổn định cao, né lỗi 503)</option>
                                         <option value="gemini-3.6-flash">gemini-3.6-flash (Flash 3.6 - Tương thích cao)</option>
                                         <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Flash Lite 3.1 - Siêu nhẹ, kháng 429 tốt nhất)</option>
                                         <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Flash 2.5 Lite - Tốc độ cao, ít nghẽn 503)</option>
                                         <option value="gemini-flash-latest">gemini-flash-latest (Bản Flash mới nhất của Google)</option>
-                                        <option value="gemma-4-31b-queen">gemma-4-31b-queen (Gemma 4 31B Queen - Open-weight 256K context, mượt &amp; ổn định)</option>
+                                        <option value="gemma-4-31b-it">gemma-4-31b-it (Gemma 4 31B - Open-weight 256K context, ổn định)</option>
+                                    </optgroup>
+                                    <optgroup label="Dòng Pro &amp; Deep Reasoning (Yêu cầu Key trả phí / Billing)">
+                                        <option value="gemini-4-neon">gemini-4-neon (Pro 4 Neon - Paid Key, viết &amp; suy luận logic cao)</option>
+                                        <option value="gemini-4-carbon">gemini-4-carbon (Carbon 4 - Paid Key, suy luận sâu đa tầng)</option>
+                                        <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Pro 3.1 Preview - Paid Key)</option>
                                     </optgroup>
                                 </select>
                             </div>
@@ -1004,13 +1003,12 @@ export const GlobalSettingsModal: React.FC<Props> = ({ isOpen, onClose }) => {
                                         <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Flash Lite 3.1 - Siêu nhẹ, kháng 429 cực tốt)</option>
                                         <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Flash 2.5 Lite - Tốc độ cao, ít nghẽn 503)</option>
                                         <option value="gemini-flash-latest">gemini-flash-latest (Bản Flash mới nhất của Google)</option>
-                                        <option value="gemma-4-31b-queen">gemma-4-31b-queen (Gemma 4 31B Queen - Open-weight 256K context, mượt &amp; ổn định)</option>
+                                        <option value="gemma-4-31b-it">gemma-4-31b-it (Gemma 4 31B - Open-weight 256K context, ổn định)</option>
                                     </optgroup>
-                                    <optgroup label="Dòng Pro & Deep Reasoning (4.0 Mới nhất → 3.1)">
-                                        <option value="gemini-4-argon">gemini-4-argon (Pro 4 Argon - Suy luận sâu dòng 4)</option>
-                                        <option value="gemini-4-carbon">gemini-4-carbon (Carbon 4 - Deep Reasoning tối đa)</option>
-                                        <option value="gemini-3.6-pro">gemini-3.6-pro (Pro 3.6)</option>
-                                        <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Pro 3.1 Preview)</option>
+                                    <optgroup label="Dòng Pro &amp; Deep Reasoning (Yêu cầu Key trả phí / Billing)">
+                                        <option value="gemini-4-neon">gemini-4-neon (Pro 4 Neon - Paid Key)</option>
+                                        <option value="gemini-4-carbon">gemini-4-carbon (Carbon 4 - Paid Key, Deep Reasoning)</option>
+                                        <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Pro 3.1 Preview - Paid Key)</option>
                                     </optgroup>
                                 </select>
                             </div>

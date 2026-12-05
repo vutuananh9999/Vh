@@ -1966,16 +1966,16 @@ export const Editor: React.FC<EditorProps> = ({ onOpenSidebar, onOpenPlotArc, on
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  runtimeKV.setItem('aetheria_model_flash', 'gemma-4-31b-queen');
+                                  runtimeKV.setItem('aetheria_model_flash', 'gemma-4-31b-it');
                                   window.dispatchEvent(new CustomEvent('aetheria_token_update'));
                                 }}
                                 className={`px-1.5 py-1 rounded text-[9px] font-medium transition-all text-center ${
-                                  flashStatus.modelId === 'gemma-4-31b-queen'
+                                  flashStatus.modelId === 'gemma-4-31b-it'
                                     ? 'bg-emerald-600 text-white font-bold shadow'
                                     : 'bg-gray-800 text-gray-400 hover:text-white hover:bg-gray-700'
                                 }`}
                               >
-                                4 Queen
+                                Gemma 31B
                               </button>
                               <button
                                 onClick={(e) => {

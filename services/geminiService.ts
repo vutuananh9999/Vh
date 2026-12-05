@@ -344,8 +344,15 @@ function logKeyChange(key: string, isSystem: boolean) {
 }
 
 function createGenAI(apiKey: string): GoogleGenAI {
+  const isNodeServer =
+    typeof window === 'undefined' &&
+    typeof process !== 'undefined' &&
+    Boolean(process.versions?.node);
   return new GoogleGenAI({
-    apiKey: apiKey
+    apiKey,
+    ...(isNodeServer
+      ? { httpOptions: { headers: { 'User-Agent': 'aistudio-build' } } }
+      : {})
   });
 }
 
@@ -386,17 +393,16 @@ let proModelFailed = false;
 let proModelFailedUntil = 0;
 
 const DEFAULT_FLASH_MODEL = 'gemini-4-hydrogen';
-const DEFAULT_PRO_MODEL = 'gemini-4-argon';
+const DEFAULT_PRO_MODEL = 'gemini-4-hydrogen';
 
 const VALID_MODELS = new Set([
   'gemini-4-hydrogen',
-  'gemini-4-argon',
   'gemini-4-carbon',
   'gemini-4-neon',
-  'gemma-4-31b-queen',
+  'gemma-4-31b-it',
+  'gemma-4-26b-a4b-it',
   'gemini-3.8-flash',
   'gemini-3.7-flash',
-  'gemini-3.6-pro',
   'gemini-3.6-flash',
   'gemini-3.1-pro-preview',
   'gemini-3.1-flash-lite',
@@ -409,14 +415,15 @@ function normalizeModel(modelName: string | null | undefined, fallback: string):
   if (!modelName) return fallback;
   const clean = modelName.trim().toLowerCase().replace(/^models\//, '');
   if (VALID_MODELS.has(clean)) return clean;
-  if (clean.includes('gemma') || clean.includes('queen')) return 'gemma-4-31b-queen';
+  if (clean.includes('gemma') && clean.includes('26b')) return 'gemma-4-26b-a4b-it';
+  if (clean.includes('gemma') || clean.includes('queen')) return 'gemma-4-31b-it';
   if (clean.includes('neon')) return 'gemini-4-neon';
-  if (clean.includes('argon')) return 'gemini-4-argon';
   if (clean.includes('carbon')) return 'gemini-4-carbon';
-  if (clean.includes('hydrogen') || (clean.includes('4') && !clean.includes('argon') && !clean.includes('carbon') && !clean.includes('neon'))) return 'gemini-4-hydrogen';
+  if (clean.includes('argon')) return 'gemini-4-hydrogen';
+  if (clean.includes('hydrogen') || (clean.includes('4') && !clean.includes('carbon') && !clean.includes('neon'))) return 'gemini-4-hydrogen';
   if (clean.includes('3.8')) return 'gemini-3.8-flash';
   if (clean.includes('3.7')) return 'gemini-3.7-flash';
-  if (clean.includes('3.6') && clean.includes('pro')) return 'gemini-3.6-pro';
+  if (clean.includes('3.6') && clean.includes('pro')) return 'gemini-4-hydrogen';
   if (clean.includes('3.6')) return 'gemini-3.6-flash';
   if (clean.includes('3.1') && clean.includes('pro')) return 'gemini-3.1-pro-preview';
   if (clean.includes('3.1') && (clean.includes('lite') || clean.includes('flash'))) return 'gemini-3.1-flash-lite';
@@ -425,7 +432,7 @@ function normalizeModel(modelName: string | null | undefined, fallback: string):
   if (clean.includes('2.5')) return 'gemini-2.5-flash';
   if (clean.includes('latest')) return 'gemini-flash-latest';
   if (clean.includes('2.0')) return 'gemini-2.5-flash';
-  if (clean.includes('pro')) return 'gemini-4-argon';
+  if (clean.includes('pro')) return 'gemini-4-hydrogen';
   return fallback;
 }
 
@@ -440,28 +447,29 @@ const getPro = () => {
 function getModelCascade(requestedModel: string): string[] {
   const normalized = normalizeModel(requestedModel, getFlash());
   const allProModels = [
-    'gemini-4-argon',
-    'gemini-4-carbon',
     'gemini-4-neon',
+    'gemini-4-carbon',
     'gemini-3.1-pro-preview',
-    'gemini-3.6-pro',
     'gemini-4-hydrogen',
     'gemini-3.8-flash',
     'gemini-3.7-flash',
     'gemini-3.1-flash-lite',
-    'gemma-4-31b-queen'
+    'gemini-2.5-flash',
+    'gemini-flash-latest',
+    'gemma-4-31b-it'
   ];
   const allFlashModels = [
     'gemini-4-hydrogen',
     'gemini-3.8-flash',
     'gemini-3.7-flash',
     'gemini-3.1-flash-lite',
+    'gemini-2.5-flash',
     'gemini-flash-latest',
     'gemini-3.6-flash',
-    'gemma-4-31b-queen'
+    'gemma-4-31b-it'
   ];
 
-  if (normalized.includes('pro') || normalized.includes('argon') || normalized.includes('carbon') || normalized.includes('neon')) {
+  if (normalized.includes('pro') || normalized.includes('carbon') || normalized.includes('neon')) {
     return Array.from(new Set([normalized, ...allProModels]));
   }
   return Array.from(new Set([normalized, ...allFlashModels]));
@@ -1083,9 +1091,17 @@ class DynamicAI {
               }
             }
 
-            // Keep the exact requested model; only step down cascade if the model endpoint itself returned 404/403
-            if (!modelUnavailable) {
+            const shouldStepDownModel =
+              modelUnavailable ||
+              !triedAnyOnModel ||
+              (lastErr && (isQuotaError(lastErr) || isTransientServerError(lastErr)));
+            if (!shouldStepDownModel) {
               break;
+            }
+            if (mIdx < modelCascade.length - 1 && !modelUnavailable) {
+              plotDebugLogger.updateAttempt(logId, {
+                phase: `${currentModelId} hết hạn mức/quá tải trên mọi Key — hạ sang ${modelCascade[mIdx + 1]}...`
+              });
             }
           }
 
@@ -1454,8 +1470,17 @@ class DynamicAI {
               }
             }
 
-            if (!modelUnavailable) {
+            const shouldStepDownModel =
+              modelUnavailable ||
+              !triedAnyOnModel ||
+              (lastErr && (isQuotaError(lastErr) || isTransientServerError(lastErr)));
+            if (!shouldStepDownModel) {
               break;
+            }
+            if (mIdx < modelCascade.length - 1 && !modelUnavailable) {
+              plotDebugLogger.updateAttempt(logId, {
+                phase: `Stream ${currentModelId} hết hạn mức/quá tải — hạ sang ${modelCascade[mIdx + 1]}...`
+              });
             }
           }
 
@@ -1806,8 +1831,17 @@ class DynamicAI {
                 }
               }
 
-              if (!modelUnavailable) {
+              const shouldStepDownModel =
+                modelUnavailable ||
+                !triedAnyOnModel ||
+                (lastErr && (isQuotaError(lastErr) || isTransientServerError(lastErr)));
+              if (!shouldStepDownModel) {
                 break;
+              }
+              if (mIdx < modelCascade.length - 1 && !modelUnavailable) {
+                plotDebugLogger.updateAttempt(logId, {
+                  phase: `Chat ${currentModelId} hết hạn mức/quá tải — hạ sang ${modelCascade[mIdx + 1]}...`
+                });
               }
             }
             throw handleApiError(lastErr || new Error('Toàn bộ API Key đều đang trong thời gian hạ nhiệt.'), requestedModel);
@@ -2132,8 +2166,17 @@ class DynamicAI {
                   }
                 }
 
-                if (!modelUnavailable) {
+                const shouldStepDownModel =
+                  modelUnavailable ||
+                  !triedAnyOnModel ||
+                  (lastErr && (isQuotaError(lastErr) || isTransientServerError(lastErr)));
+                if (!shouldStepDownModel) {
                   break;
+                }
+                if (mIdx < modelCascade.length - 1 && !modelUnavailable) {
+                  plotDebugLogger.updateAttempt(logId, {
+                    phase: `Stream Chat ${currentModelId} hết hạn mức/quá tải — hạ sang ${modelCascade[mIdx + 1]}...`
+                  });
                 }
               }
               throw handleApiError(lastErr || new Error('Toàn bộ API Key đều đang trong thời gian hạ nhiệt.'), requestedModel);
@@ -2571,7 +2614,14 @@ export const geminiService = {
     }
     try {
       const testAI = createGenAI(key.trim());
-      const modelsToTry = ["gemini-4-hydrogen", "gemini-3.1-flash-lite", "gemini-flash-latest"];
+      const modelsToTry = [
+        "gemini-4-hydrogen",
+        "gemini-3.8-flash",
+        "gemini-3.1-flash-lite",
+        "gemini-2.5-flash",
+        "gemini-flash-latest"
+      ];
+      let saw429 = false;
 
       for (const modelName of modelsToTry) {
         try {
@@ -2603,16 +2653,21 @@ export const geminiService = {
           const is429 = msg.includes("429") || msg.includes("resource_exhausted") || msg.includes("quota") || msg.includes("limit");
 
           if (is429) {
-            return {
-              success: false,
-              message: "API Key đúng cấu trúc nhưng HIỆN TẠI ĐÃ HẾT HẠN MỨC HOẶC BỊ GIỚI HẠN TẦN SUẤT (Lỗi 429 Resource Exhausted/Quota Exceeded). Vui lòng thử lại sau 1-2 phút hoặc nhập thêm API Key dự phòng khác."
-            };
+            saw429 = true;
+            continue;
           }
 
           if (msg.includes("api_key_invalid") || msg.includes("api key not valid") || msg.includes("unauthorized") || msg.includes("403")) {
             throw genErr;
           }
         }
+      }
+
+      if (saw429) {
+        return {
+          success: false,
+          message: "API Key đúng cấu trúc nhưng HIỆN TẠI ĐÃ HẾT HẠN MỨC HOẶC BỊ GIỚI HẠN TẦN SUẤT trên tất cả model Flash (Lỗi 429). Vui lòng thử lại sau 1-2 phút hoặc nhập thêm API Key dự phòng."
+        };
       }
 
       // Phương án dự phòng: kiểm tra cấu trúc Key qua models.list() với timeout 8s
@@ -4258,10 +4313,10 @@ TRẢ VỀ JSON:
       });
     }
     const rawAi = createGenAI(apiKey);
-    const primaryModel = modelToTest || getFlash();
+    const primaryModel = normalizeModel(modelToTest, getFlash());
     const timeoutMs = options?.timeoutMs ?? 15000;
     const probeModels = Array.from(
-      new Set([primaryModel, 'gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'])
+      new Set([primaryModel, 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest'])
     );
 
     let lastErr: any = null;

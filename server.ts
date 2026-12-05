@@ -638,7 +638,8 @@ app.post('/api/providers/:id/test-result', requireAuth, async (req, res) => {
 
 // Gemini Key Diagnostics & Server Controls
 app.post('/api/keys/test', requireAuth, async (req, res) => {
-  const apiKey = String(req.body?.apiKey || '').trim();
+  const providedKey = String(req.body?.apiKey || '').trim();
+  const apiKey = providedKey || String(process.env.GEMINI_API_KEY || '').trim();
   const mode = req.body?.mode === 'direct' ? 'direct' : 'simple';
   const model = req.body?.model ? String(req.body.model) : undefined;
   const timeoutMs = req.body?.timeoutMs ? Number(req.body.timeoutMs) : undefined;
